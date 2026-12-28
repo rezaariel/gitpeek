@@ -1,7 +1,21 @@
+use std::process::Command;
+
 pub fn check_repo() {
-    let mut repo_info = RepoInfo::new(String::from("reja"), String::from("main"), (100));
+    let mut repo_info = RepoInfo::new(
+        String::from("reja"),
+        String::from(get_current_branch()),
+        (100),
+    );
     println!("modul sudah terhubung");
     println!("{}", repo_info.summary());
+}
+
+pub fn get_current_branch() -> String {
+    let output = Command::new("git")
+        .args(["branch", "--show-current"])
+        .output()
+        .expect("gagal menjalankan git");
+    String::from_utf8_lossy(&output.stdout).trim().to_string()
 }
 
 pub struct RepoInfo {
