@@ -4,7 +4,7 @@ pub fn check_repo() {
     let mut repo_info = RepoInfo::new(
         String::from("reja"),
         String::from(get_current_branch()),
-        (100),
+        get_commit_count(),
     );
     println!("modul sudah terhubung");
     println!("{}", repo_info.summary());
@@ -18,6 +18,18 @@ pub fn get_current_branch() -> String {
     String::from_utf8_lossy(&output.stdout).trim().to_string()
 }
 
+pub fn get_commit_count() -> u32 {
+    let output = Command::new("git")
+        .args(["rev-list", "--count", "HEAD"])
+        .output()
+        .expect("gagal menjalankan git");
+    String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .to_string()
+        .parse()
+        .unwrap_or(0)
+}
+
 pub struct RepoInfo {
     pub repo_nama: String,
     pub branch: String,
@@ -27,7 +39,7 @@ pub struct RepoInfo {
 
 impl RepoInfo {
     pub fn summary(&self) -> String {
-        format!("{} {}", self.repo_nama, self.branch)
+        format!("{} {} {}", self.repo_nama, self.branch, self.commit_count)
     }
 
     pub fn new(repo_nama: String, branch: String, commit_count: u32) -> Self {
