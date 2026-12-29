@@ -30,6 +30,10 @@ pub fn get_commit_count() -> u32 {
         .unwrap_or(0)
 }
 
+pub fn is_repo_clean() -> bool {
+    let output = Command::new("git").args("status", "--porcelain").output().
+}
+
 pub struct RepoInfo {
     pub repo_nama: String,
     pub branch: String,
