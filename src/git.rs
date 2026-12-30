@@ -6,6 +6,9 @@ pub fn check_repo() {
         String::from(get_current_branch()),
         get_commit_count(),
     );
+    if !is_repo_clean() {
+        repo_info.mark_dirty();
+    }
     println!("modul sudah terhubung");
     println!("{}", repo_info.summary());
 }
@@ -31,7 +34,11 @@ pub fn get_commit_count() -> u32 {
 }
 
 pub fn is_repo_clean() -> bool {
-    let output = Command::new("git").args("status", "--porcelain").output().
+    let output = Command::new("git")
+        .args(["status", "--porcelain"])
+        .output()
+        .expect("gagal menjalankan git");
+    String::from_utf8_lossy(&output.stdout).trim().is_empty()
 }
 
 pub struct RepoInfo {
@@ -43,7 +50,11 @@ pub struct RepoInfo {
 
 impl RepoInfo {
     pub fn summary(&self) -> String {
-        format!("{} {} {}", self.repo_nama, self.branch, self.commit_count)
+        let status = if self.is_clean { "clean" } else { "dirty" };
+        format!(
+            "{} {} {} {}",
+            self.repo_nama, self.branch, self.commit_count, status
+        )
     }
 
     pub fn new(repo_nama: String, branch: String, commit_count: u32) -> Self {
