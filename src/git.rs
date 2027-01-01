@@ -1,44 +1,45 @@
+use anyhow::{Context, Result};
 use std::process::Command;
 
-pub fn check_repo() {
+pub fn check_repo() -> Result<()> {
     let mut repo_info = RepoInfo::new(
         String::from("reja"),
-        String::from(get_current_branch()),
-        get_commit_count(),
+        String::from(get_current_branch()?),
+        get_commit_count()?,
     );
-    if !is_repo_clean() {
+    if !is_repo_clean()? {
         repo_info.mark_dirty();
     }
     println!("modul sudah terhubung");
-    println!("{}", repo_info.summary());
+    Ok(println!("{}", repo_info.summary()))
 }
 
-pub fn get_current_branch() -> String {
+pub fn get_current_branch() -> Result<String> {
     let output = Command::new("git")
         .args(["branch", "--show-current"])
         .output()
-        .expect("gagal menjalankan git");
-    String::from_utf8_lossy(&output.stdout).trim().to_string()
+        .context("gagal menjalankan git")?;
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
-pub fn get_commit_count() -> u32 {
+pub fn get_commit_count() -> Result<u32> {
     let output = Command::new("git")
         .args(["rev-list", "--count", "HEAD"])
         .output()
-        .expect("gagal menjalankan git");
-    String::from_utf8_lossy(&output.stdout)
+        .context("gagal menjalankan git")?;
+    Ok(String::from_utf8_lossy(&output.stdout)
         .trim()
         .to_string()
         .parse()
-        .unwrap_or(0)
+        .unwrap_or(0))
 }
 
-pub fn is_repo_clean() -> bool {
+pub fn is_repo_clean() -> Result<bool> {
     let output = Command::new("git")
         .args(["status", "--porcelain"])
         .output()
-        .expect("gagal menjalankan git");
-    String::from_utf8_lossy(&output.stdout).trim().is_empty()
+        .context("gagal menjalankan git")?;
+    Ok(String::from_utf8_lossy(&output.stdout).trim().is_empty())
 }
 
 pub struct RepoInfo {
